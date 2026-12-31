@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jadwal Allowance Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#f1f5f2;--card:#fff;--ink:#10231f;--mut:#5d716c;--line:#e0e8e4;--soft:#f7faf8;--nobg:#eef3f0;
+--pri:#0f766e;--pri2:#0d9488;--gold:#fbbf24;--deep:#052e2b;--deep2:#0b4a44;--acc:#2563eb;
+--ok:#15803d;--okbg:#dcfce7;--sp:#7c3aed;--spbg:#ede9fe;--no:#94a3b8;--pend:#b45309;--pendbg:#fef3c7;--bad:#b91c1c;--badbg:#fee2e2;--sun:#e11d48;
+--sh:0 20px 44px -24px rgba(5,46,43,.5)}
+[data-theme=dark]{--bg:#06110f;--card:#0d1c19;--ink:#e5f2ee;--mut:#8aa59e;--line:#1b332e;--soft:#0a1815;--nobg:#14261f;--pri:#14b8a6;
+--okbg:#0b3b24;--ok:#4ade80;--spbg:#2a2060;--sp:#c4b5fd;--pendbg:#3a2a07;--pend:#fbbf24;--badbg:#3f1414;--bad:#f87171;--sh:0 20px 44px -24px rgba(0,0,0,.8)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:14.5px}
+h1,h2,h3,.tile b,.v,td.d,.sora{font-family:'Sora','Plus Jakarta Sans',sans-serif}
+button{font:inherit;cursor:pointer;border:0;transition:transform .12s,background .15s,opacity .15s}
+button:active{transform:scale(.97)}
+select,input{font:inherit;color:var(--ink)}
+.wrap{max-width:1000px;margin:0 auto}
+.hero{background:radial-gradient(720px 260px at 92% -10%,rgba(251,191,36,.32),transparent),radial-gradient(620px 320px at -5% 120%,rgba(45,212,191,.28),transparent),linear-gradient(135deg,var(--deep),var(--deep2));color:#fff;padding:28px 16px 92px}
+.hero .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.hero h1{font-size:clamp(22px,4vw,30px);font-weight:800;letter-spacing:-.8px}
+.hero p{opacity:.75;font-size:13px;margin-top:4px}
+.badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.engine{font-size:11px;padding:5px 11px;border-radius:99px;font-weight:600;background:rgba(34,197,94,.18);color:#86efac;border:1px solid rgba(134,239,172,.3)}
+.engine.est{background:rgba(250,204,21,.16);color:#fde047;border-color:rgba(253,224,71,.3)}
+.ico{background:rgba(255,255,255,.12);color:#fff;border-radius:99px;width:34px;height:34px;font-size:15px}
+.ico:hover{background:rgba(255,255,255,.22)}
+main{margin-top:-66px;padding:0 12px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh);margin-bottom:16px;overflow:hidden}
+.pad{padding:18px 20px}
+.card h2{font-size:16px;font-weight:700}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.fg{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fg label{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.fg select,.fg input{padding:8px 12px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);width:100%}
+input:focus,select:focus{outline:2px solid #14b8a655;border-color:var(--pri2)}
+.homebtn{height:40px;width:100%;border-radius:12px;border:1px dashed var(--mut);background:var(--soft);color:var(--mut);display:flex;align-items:center;gap:8px;padding:0 12px;text-align:left;overflow:hidden;white-space:nowrap}
+.homebtn:hover{border-color:var(--ink);color:var(--ink)}
+.homebtn.set{border:1px solid #22c55e;background:var(--okbg);color:var(--ink);font-weight:600}
+.homebtn .nm{flex:1;overflow:hidden;text-overflow:ellipsis}
+.x{color:var(--mut);padding:0 4px;border-radius:6px;font-size:13px}
+.x:hover{color:var(--bad);background:var(--badbg)}
+.homesub{font-size:11px;color:var(--mut)}
+details.prof{border-top:1px solid var(--line)}
+details.prof summary{padding:12px 20px;cursor:pointer;font-weight:700;font-size:13px;color:var(--mut);list-style:none}
+details.prof summary::-webkit-details-marker{display:none}
+details.prof[open] summary{color:var(--ink)}
+details.prof .setup{padding:0 20px 18px}
+.rule{display:flex;gap:10px;align-items:flex-start;background:linear-gradient(90deg,var(--pendbg),transparent);border-top:1px solid var(--line);padding:12px 20px;font-size:12.5px}
+.rule b{color:var(--pend)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:18px 20px 6px}
+.tile{border-radius:20px;padding:14px 16px;background:var(--nobg)}
+.tile b{display:block;font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1.1}
+.tile span{font-size:12px;color:var(--mut)}
+.tile.big{background:linear-gradient(135deg,var(--deep),var(--deep2));color:#fff}
+.tile.big b{color:var(--gold);font-size:38px}.tile.big span{color:#9fb8b3}
+.tile.ok{background:var(--okbg)}.tile.ok b{color:var(--ok)}
+.tile.sp{background:var(--spbg)}.tile.sp b{color:var(--sp)}
+.tile.pd{background:var(--pendbg)}.tile.pd b{color:var(--pend)}
+.warn{margin:12px 20px 0;padding:10px 14px;border-radius:14px;background:var(--pendbg);color:var(--ink);font-size:12.5px;display:none}
+.warn.on{display:block}
+.warn b{color:var(--pend)}
+.warn button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1px 9px;margin:3px 3px 0 0;font-size:12px;font-weight:700;color:var(--ink)}
+.warn button:hover{background:var(--okbg)}
+.prog{margin:12px 20px 0;height:7px;border-radius:9px;background:var(--nobg);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22c55e,var(--acc));transition:width .4s}
+.proglbl{font-size:11px;color:var(--mut);margin:5px 20px 0}
+.strip{display:flex;gap:3px;padding:12px 20px 18px;flex-wrap:wrap}
+.strip i{flex:1 0 20px;height:24px;border-radius:6px;background:var(--nobg);color:var(--mut);font:600 10px/24px system-ui;text-align:center}
+.strip i.yes{background:#16a34a;color:#fff}.strip i.sp{background:var(--sp);color:#fff}.strip i.pend{background:var(--pendbg);color:var(--pend)}.strip i.off{opacity:.45}
+.bar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px;background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);align-items:center;position:relative}
+.bar .gap{flex:1}
+.btn{padding:8px 14px;border-radius:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:700;font-size:13px}
+.btn:hover{background:var(--nobg)}
+.btn.pri{background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;border:0;box-shadow:0 8px 18px -8px rgba(13,148,136,.7)}
+.btn.pri:hover{background:linear-gradient(135deg,#0b5f58,#0f766e)}
+.btn.blue{background:linear-gradient(135deg,#4f46e5,#2563eb);color:#fff;border:0}
+.btn.dng{background:var(--badbg);color:var(--bad);border-color:transparent}
+.seg{display:inline-flex;background:var(--nobg);border-radius:12px;padding:3px}
+.seg button{background:none;padding:6px 12px;border-radius:9px;font-weight:700;font-size:13px;color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.menu{position:absolute;right:20px;top:54px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);padding:6px;display:none;z-index:30;min-width:230px}
+.menu.open{display:block}
+.menu button{display:block;width:100%;text-align:left;background:none;padding:9px 12px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--ink)}
+.menu button:hover{background:var(--nobg)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{background:var(--soft);padding:11px 8px;font-family:'Sora',sans-serif;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);border-bottom:2px solid var(--line);position:sticky;top:0;z-index:1}
+td{padding:8px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+tr.sun td{background:color-mix(in srgb,var(--badbg) 30%,transparent)}
+tr.first td{background:var(--soft)}
+tr.flash td{animation:fl 1.6s}
+@keyframes fl{0%,60%{background:var(--pendbg)}}
+td.d{width:70px;font-weight:700;white-space:nowrap}
+.wd{display:block;font-size:10px;color:var(--mut);font-weight:500;font-family:'Plus Jakarta Sans',sans-serif}.wd.s{color:var(--sun)}
+.yd{display:inline-block;margin-top:2px;font-size:11px;background:var(--nobg);color:var(--mut);border-radius:7px;padding:0 6px}
+.yd:hover{background:var(--okbg);color:var(--ok)}
+.cell{display:flex;gap:4px;align-items:stretch}
+.pill{flex:1;min-width:0;text-align:left;font-size:12px;padding:7px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mut);display:flex;gap:6px;align-items:flex-start;justify-content:space-between}
+.pill:hover{border-color:#22c55e;color:var(--ink)}
+.pill.set{color:var(--ink);font-weight:600}
+.pill.ok{background:var(--okbg);border-color:#86efac55}
+.pill.fail{background:var(--badbg);border-color:#fca5a555}
+.pill .t{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pill small{display:block;font-weight:500;font-size:10px;color:var(--mut)}
+.pill.ok small{color:var(--ok)}.pill.fail small{color:var(--bad)}
+.mini{width:30px;border-radius:10px;background:var(--nobg);color:var(--mut);font-size:13px;flex:0 0 30px}
+.mini:hover{background:var(--okbg);color:var(--ok)}
+select.spc{width:100%;padding:7px 6px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:12px}
+select.spc.on{background:var(--pendbg);border-color:#f59e0b;font-weight:700}
+.chip{display:inline-block;padding:4px 11px;border-radius:10px;font-size:11px;font-weight:800;letter-spacing:.3px;cursor:help}
+.chip.yes{background:#0f9d58;color:#fff}.chip.sp{background:var(--sp);color:#fff}.chip.no{background:var(--nobg);color:var(--no)}.chip.pend{background:var(--pendbg);color:var(--pend)}.chip.off{background:var(--nobg);color:var(--mut);opacity:.7}
+tfoot td{background:var(--soft);font-weight:800;font-size:14px;padding:14px 8px}
+/* calendar */
+.calw{display:none;padding:16px 14px}
+.calg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.ch{text-align:center;font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;padding:4px 0}
+.ch.s{color:var(--sun)}
+.cc{border:1px solid var(--line);border-radius:14px;padding:6px;min-height:92px;background:var(--card);display:flex;flex-direction:column;gap:3px;min-width:0}
+.cc.yes{background:var(--okbg);border-color:#86efac66}.cc.sp{background:var(--spbg)}.cc.no{background:var(--nobg)}.cc.pend{background:var(--pendbg)}.cc.off{opacity:.6}
+.cc .cn{display:flex;justify-content:space-between;align-items:center;font-family:'Sora',sans-serif;font-weight:800;font-size:13px}
+.cc .cn .chip{padding:1px 6px;font-size:9.5px}
+.cc .cl{font-size:10.5px;line-height:1.25;border-radius:7px;padding:2px 4px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.cc .cl:hover{background:rgba(0,0,0,.07)}
+.cc .cl small{display:block;color:var(--mut);font-size:9.5px}
+.cc .cl.e{color:var(--mut);font-style:italic}
+.cc.today{outline:2px solid var(--pri2)}
+.cc.sunc .cn{color:var(--sun)}
+/* grand */
+.grand{background:linear-gradient(135deg,var(--deep),var(--deep2));color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:20px}
+.grand .l{color:#9fb8b3;font-size:14px;font-weight:500}.grand .s{font-size:12px;color:#7fa39c}
+.grand .v{font-size:30px;font-weight:800;color:var(--gold)}
+/* insights */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;padding:0 20px 8px}
+.stat{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--soft)}
+.stat span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+.stat b{display:block;font-family:'Sora',sans-serif;font-size:20px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stat small{color:var(--mut);font-size:11px}
+.chart{padding:6px 20px 18px;overflow-x:auto}
+.chart h3{font-size:13px;margin:10px 0 6px;color:var(--mut)}
+.chart svg{display:block;min-width:100%}
+.chart text{fill:var(--mut);font:600 10px 'Plus Jakarta Sans',sans-serif}
+.b-yes{fill:#16a34a}.b-sp{fill:var(--sp)}.b-no{fill:var(--no)}.b-pend{fill:#f59e0b}
+.gl{stroke:var(--line);stroke-width:1}.th{stroke:var(--sun);stroke-width:1.2;stroke-dasharray:4 3}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:4px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.empty{padding:20px;text-align:center;color:var(--mut);font-size:13px}
+.mail{padding:16px 20px;background:var(--soft);border-top:1px solid var(--line)}
+.mail h3{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);margin-bottom:9px}
+.mail .r{display:flex;gap:10px;flex-wrap:wrap}
+.mail input{flex:1;min-width:210px;padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.mail p{font-size:11px;color:var(--mut);margin-top:8px}
+#mailst{font-weight:700;font-size:12px;min-height:18px;margin-top:4px}
+.priv{padding:18px 20px;font-size:12px;color:var(--mut);line-height:1.7}
+.priv b.h{display:block;color:var(--ink);font-size:13px;margin-bottom:6px;font-family:'Sora',sans-serif}
+.foot{text-align:center;color:var(--mut);font-size:12px;padding:8px}
+.foot a{color:var(--acc);cursor:pointer;text-decoration:underline}
+.printonly{display:none}
+/* modals */
+.ov{position:fixed;inset:0;background:rgba(4,12,10,.66);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:1000;padding:10px}
+.ov.open{display:flex}
+.modal{background:var(--card);border-radius:24px;width:560px;max-width:100%;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;background:var(--soft);border-bottom:1px solid var(--line);flex:0 0 auto}
+.mh h3{font-size:16px;font-weight:700}
+.mh button{background:none;font-size:24px;color:var(--mut)}
+.mbody{overflow-y:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.sr{display:flex;gap:8px;padding:12px 18px;flex-wrap:wrap;flex:0 0 auto}
+.sr input{flex:1;min-width:180px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+.rec{padding:0 18px 8px;display:flex;gap:6px;flex-wrap:wrap;flex:0 0 auto}.rec:empty{display:none}
+.rec button{background:var(--nobg);color:var(--ink);border-radius:99px;padding:4px 11px;font-size:12px}
+.rec button:hover{background:var(--okbg)}
+.rl{border-top:1px solid var(--line);flex:0 0 auto}.rl:empty{display:none}
+.ri{padding:9px 18px;cursor:pointer;border-bottom:1px solid var(--line);display:flex;gap:10px}
+.ri:hover,.ri.act{background:var(--nobg)}
+.ri .n{font-weight:600}.ri .a{font-size:12px;color:var(--mut)}
+.rmsg{padding:14px;text-align:center;font-size:12px;color:var(--mut)}
+#map{height:clamp(170px,30dvh,270px);flex:0 0 auto;border-top:1px solid var(--line)}
+.mf{display:flex;gap:10px;align-items:center;padding:12px 18px;background:var(--soft);border-top:1px solid var(--line);flex-wrap:wrap;flex:0 0 auto}
+.mf .lb{flex:1 1 200px;font-size:12px;color:var(--mut);min-width:0}
+.mf .lb b{color:var(--ink);display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mf input{width:150px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:12px}
+.form{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.form .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.form label.k{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;display:block;margin-bottom:5px}
+.form input[type=number],.form input[type=text],.form select{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);min-width:0}
+.form input[type=number]{width:80px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips label{cursor:pointer}
+.chips input{display:none}
+.chips span{display:inline-block;padding:6px 12px;border-radius:99px;background:var(--nobg);font-size:12.5px;font-weight:700;color:var(--mut)}
+.chips input:checked+span{background:var(--pri);color:#fff}
+.src{display:flex;flex-direction:column;gap:8px}
+.src label{display:flex;gap:8px;align-items:center;font-size:13.5px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.src label:has(input:checked){border-color:var(--pri2);background:var(--okbg)}
+.hr{height:1px;background:var(--line)}
+.ck{display:flex;gap:8px;align-items:center;font-size:13.5px}
+.mm label.ml{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:6px;cursor:pointer;font-weight:600}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:var(--deep);color:#fff;padding:11px 18px;border-radius:14px;font-weight:600;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:3000;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#toast.err{background:#991b1b}#toast.ok{background:#166534}
+#load{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--pri2),var(--gold));z-index:4000;transition:width .3s}
+#busy{display:none;position:fixed;inset:0;background:rgba(255,255,255,.7);z-index:3500;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:#334155;font-weight:600}
+#busy.show{display:flex}
+.spin{width:38px;height:38px;border:4px solid #e2e8f0;border-top-color:var(--pri2);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:640px){.pad,.tiles{padding-left:14px;padding-right:14px}.cc{min-height:74px;padding:4px}.cc .cl{font-size:9.5px}.cc .cl small{display:none}.menu{right:12px}.calw{padding:12px 8px}.calg{gap:4px}}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body{background:#fff}.badges,.bar,.mail,.priv,.foot,.mini,.x,.strip,.prog,.proglbl,.rule,.warn,#toast,.yd,details.prof,.stats,.chart,.calw,.insights{display:none!important}
+ .hero{background:#fff!important;color:#000;padding:8px 0}.hero p{color:#555}
+ main{margin:0;padding:0}.card{box-shadow:none;border:0;border-radius:0}
+ .tw{display:block!important}table{min-width:0;font-size:10px}td,th{padding:4px 3px}.tw{overflow:visible}
+ .pill{border:0;padding:0;background:none!important}tr{page-break-inside:avoid}
+ select.spc{border:0;appearance:none;background:none}
+ .printonly{display:block;padding:4px 0 8px;font-size:12px;color:#222}
+}
+</style>
+</head>
+<body>
+<div id="load"></div>
+<div id="busy"><div class="spin"></div><div id="busymsg">Please wait...</div></div>
+<div id="toast"></div>
+
+<div class="hero"><div class="wrap">
+ <div class="top">
+  <div><h1>Jadwal Allowance Calculator</h1><p>Employee Form &mdash; Monthly Submission</p></div>
+  <div class="badges"><span class="engine" id="engine">Distance: OSRM + India Correction</span><button class="ico" id="theme" title="Dark / Light" aria-label="Theme">🌓</button></div>
+ </div>
+</div></div>
+
+<main><div class="wrap">
+
+<div class="card">
+ <div class="pad setup">
+  <div class="fg"><label for="ms">Month</label><select id="ms"></select></div>
+  <div class="fg"><label for="ys">Year</label><select id="ys"></select></div>
+  <div class="fg"><label>Home Location</label><button class="homebtn" id="homeBtn"></button><span class="homesub" id="homeSub"></span></div>
+ </div>
+ <details class="prof" id="profBox"><summary>👤 Employee Details (PDF / Excel / Print mein aayengi)</summary>
+  <div class="setup">
+   <div class="fg"><label for="pfName">Naam</label><input id="pfName" placeholder="English mein likhein" autocomplete="off"></div>
+   <div class="fg"><label for="pfId">Employee ID</label><input id="pfId" autocomplete="off"></div>
+   <div class="fg"><label for="pfDes">Designation</label><input id="pfDes" autocomplete="off"></div>
+   <div class="fg"><label for="pfOff">Office / Unit</label><input id="pfOff" autocomplete="off"></div>
+  </div>
+ </details>
+ <div class="rule"><span>ℹ️</span><span><b>Rule:</b> Allowance tab milta hai jab <b>Previous Night Location</b> aur <b>Current Day Location</b> dono <b>&ge; 40 km</b> hon aur <b>Home Subdistrict ke bahar</b> hon. <b>YA</b> Special Activity (QFL / FNC) select ho.</span></div>
+</div>
+
+<div class="card">
+ <div class="printonly" id="printHead"></div>
+ <div class="tiles">
+  <div class="tile big"><b id="tTot">0</b><span>Total Allowance Days</span></div>
+  <div class="tile ok"><b id="tYes">0</b><span>Distance wale din</span></div>
+  <div class="tile sp"><b id="tSp">0</b><span>QFL / FNC din</span></div>
+  <div class="tile pd"><b id="tPend">0</b><span>Baaki / data kam</span></div>
+ </div>
+ <div class="warn" id="warn"></div>
+ <div class="prog"><i id="prog"></i></div><div class="proglbl" id="proglbl"></div>
+ <div class="strip" id="strip"></div>
+
+ <div class="bar">
+  <div class="seg" id="seg"><button data-v="table" class="on">▦ Table</button><button data-v="cal">📅 Calendar</button></div>
+  <button class="btn" id="sfBtn">⚡ Smart Fill</button>
+  <span class="gap"></span>
+  <button class="btn pri" id="expBtn">📤 Export ▾</button>
+  <button class="btn dng" id="clrBtn">🗑 Clear</button>
+  <div class="menu" id="menu">
+   <button data-x="share">📤 PDF Share (WhatsApp / Mail)</button>
+   <button data-x="pdf">📄 PDF download</button>
+   <button data-x="multi">📚 Kai mahino ki PDF report</button>
+   <button data-x="xlsx">📊 Excel (.xlsx)</button>
+   <button data-x="csv">⬇ CSV</button>
+   <button data-x="wa">💬 WhatsApp summary</button>
+   <button data-x="print">🖨 Print</button>
+  </div>
+ </div>
+
+ <div class="tw" id="tw"><table>
+  <thead><tr><th>Date</th><th>Day Location</th><th>Night Location</th><th>Special</th><th>Status</th></tr></thead>
+  <tbody id="tb"></tbody>
+  <tfoot><tr><td colspan="4" style="text-align:right">Total Allowance Days</td><td id="fTot" style="color:var(--pri);font-size:16px">0</td></tr></tfoot>
+ </table></div>
+ <div class="calw" id="calw"><div class="calg" id="cal"></div></div>
+
+ <div class="grand"><div><div class="l">Monthly Jadwal Allowance</div><div class="s" id="gSub">0 eligible days</div></div><div class="v" id="gVal">0 Days</div></div>
+
+ <div class="mail">
+  <h3>📧 PDF Share via Email</h3>
+  <div class="r"><input type="email" id="mailTo" placeholder="Email address daalen..."><button class="btn pri" id="mailBtn">📄 PDF Banao &amp; Mail Karein</button></div>
+  <p>① PDF download hogi &nbsp;② Mail app khulega &nbsp;③ PDF manually attach karein</p>
+  <div id="mailst"></div>
+ </div>
+</div>
+
+<div class="card insights">
+ <div class="pad" style="padding-bottom:10px"><h2>📊 Insights</h2></div>
+ <div class="stats" id="stats"></div>
+ <div class="chart"><h3>Din-ba-din distance (km) — laal line = 40 km</h3><div id="chDaily"></div>
+  <div class="lg"><span><i style="background:#16a34a"></i>Eligible</span><span><i style="background:var(--sp)"></i>QFL/FNC</span><span><i style="background:var(--no)"></i>Not eligible</span><span><i style="background:#f59e0b"></i>Baaki</span></div></div>
+ <div class="chart"><h3>Mahine-ba-mahine allowance days</h3><div id="chMonthly"></div></div>
+</div>
+
+<div class="card"><div class="priv" id="priv">
+  <b class="h">📋 Privacy Notice</b>
+  <p><b>English:</b> Your saved data (locations, dates, employee details) stays only on your own device. There is no central database and no employee tracking. To work out road distance and find place names, only the place coordinates / search text (never your name or ID) are sent to free public map services (OpenStreetMap, Photon, Open-Meteo, OSRM).</p>
+  <p style="margin-top:6px"><b>हिंदी/उर्दू:</b> आपका सेव किया हुआ डेटा (लोकेशन, तारीख, कर्मचारी विवरण) सिर्फ आपके अपने डिवाइस में रहता है। कोई सेंट्रल डेटाबेस या कर्मचारी ट्रैकिंग नहीं है। रोड डिस्टेंस निकालने और जगह का नाम ढूँढने के लिए सिर्फ जगह के coordinates / सर्च टेक्स्ट (आपका नाम या ID नहीं) मुफ़्त पब्लिक मैप सेवाओं (OpenStreetMap, Photon, Open-Meteo, OSRM) को भेजे जाते हैं।</p>
+  <p style="margin-top:8px"><button class="btn" id="privClose">Samajh gaya, hide karein</button></p>
+</div></div>
+<div class="foot"><a id="privOpen">Privacy Notice</a></div>
+
+</div></main>
+
+<!-- LOCATION MODAL -->
+<div class="ov" id="ov"><div class="modal">
+ <div class="mh"><h3 id="mTitle">Select Location</h3><button id="mX" aria-label="Close">&times;</button></div>
+ <div class="sr"><input id="q" type="text" placeholder="Search city, area, district in India..." autocomplete="off" spellcheck="false"><button class="btn pri" id="qGo">🔍 Search</button></div>
+ <div class="rec" id="rec"></div>
+ <div class="mbody"><div class="rl" id="rl"></div><div id="map"></div></div>
+ <div class="mf">
+  <div class="lb"><b id="selName">Select a location...</b><span id="selSec"></span></div>
+  <input id="selSubIn" placeholder="Subdistrict (edit kar sakte hain)" title="Subdistrict / Tehsil — galat ya khali ho to yahan sahi kar dein">
+  <button class="btn pri" id="ok">Confirm</button>
+ </div>
+</div></div>
+
+<!-- SMART FILL MODAL -->
+<div class="ov" id="sfov"><div class="modal">
+ <div class="mh"><h3>⚡ Smart Fill</h3><button id="sfX" aria-label="Close">&times;</button></div>
+ <div class="mbody"><div class="form">
+  <div><label class="k">Kin dinon par</label>
+   <div class="row">Din <input type="number" id="sfFrom" min="1" max="31" value="1"> se <input type="number" id="sfTo" min="1" max="31" value="31"> tak</div>
+   <div class="chips" id="sfDays" style="margin-top:10px">
+    <label><input type="checkbox" value="1" checked><span>Mon</span></label><label><input type="checkbox" value="2" checked><span>Tue</span></label><label><input type="checkbox" value="3" checked><span>Wed</span></label><label><input type="checkbox" value="4" checked><span>Thu</span></label><label><input type="checkbox" value="5" checked><span>Fri</span></label><label><input type="checkbox" value="6" checked><span>Sat</span></label><label><input type="checkbox" value="0"><span>Sun</span></label>
+   </div>
+   <label class="ck" style="margin-top:10px"><input type="checkbox" id="sfEmpty" checked> Sirf khali jagah bharein (purana data na badlein)</label>
+  </div>
+  <div><label class="k">Kya bharna hai</label>
+   <div class="src">
+    <label><input type="radio" name="sfsrc" value="new" checked> Ek naya location (day + night dono)</label>
+    <div class="row" id="sfNewRow" style="padding-left:6px"><button class="btn" id="sfPick">📍 Location chunein</button><b id="sfLocName" style="font-size:13px">—</b></div>
+    <label><input type="radio" name="sfsrc" value="yday"> Pichle din jaisa (day + night copy)</label>
+    <label><input type="radio" name="sfsrc" value="route"> Saved Route</label>
+    <div class="row" id="sfRouteRow" style="padding-left:6px"><select id="sfRoute" style="flex:1"></select><button class="btn dng" id="sfRtDel">Hatayein</button></div>
+    <label><input type="radio" name="sfsrc" value="none"> Sirf Special Activity lagani hai</label>
+   </div>
+  </div>
+  <div><label class="k">Special Activity (optional)</label>
+   <select id="sfSp"><option value="">— koi nahi —</option><option value="QFL">🚌 QFL</option><option value="FNC">📖 FNC</option></select></div>
+  <button class="btn pri" id="sfApply" style="width:100%;padding:11px">Apply karein</button>
+  <div class="hr"></div>
+  <div><label class="k">Route save karein (kisi din ka day/night yaad rakhne ke liye)</label>
+   <div class="row">Din <input type="number" id="rtDate" min="1" max="31" value="1"><input type="text" id="rtName" placeholder="Route ka naam" style="flex:1;min-width:120px"><button class="btn" id="rtSave">💾 Save</button></div></div>
+  <div class="hr"></div>
+  <button class="btn dng" id="sfClear">🧹 Is mahine ke saare locations hatayein</button>
+ </div></div>
+</div></div>
+
+<!-- MULTI MONTH MODAL -->
+<div class="ov" id="mmov"><div class="modal">
+ <div class="mh"><h3>📚 Kai mahino ki PDF report</h3><button id="mmX" aria-label="Close">&times;</button></div>
+ <div class="mbody"><div class="form mm"><div id="mmList"></div>
+  <button class="btn pri" id="mmGo" style="width:100%;padding:11px">PDF banayein</button></div></div>
+</div></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+/* =========================================================
+   STATE
+========================================================= */
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MS=MONTHS.map(m=>m.slice(0,3));
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const STORE_KEY='allowanceData_v2';
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+let rows=[],homeLoc=null,store={homeLoc:null,months:{},profile:{},routes:[]},view='table';
+let curRow=null,curType=null,sel=null,sfLoc=null;
+const kmMap={},dcache={},inflight={};
+let osrmDownUntil=0,ensureTok=0,mTok=0,mTimer=null;
+
+const esc=s=>{const d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML};
+function toast(m,t){const e=$('#toast');e.textContent=m;e.className='show '+(t||'');clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',3000)}
+const lk=l=>l.lat.toFixed(4)+','+l.lng.toFixed(4);
+const hk=()=>homeLoc?lk(homeLoc):'';
+const valid=(a,b)=>typeof a==='number'&&typeof b==='number'&&a>=-90&&a<=90&&b>=-180&&b<=180;
+const busy=(s,m)=>{$('#busy').classList.toggle('show',s);if(m)$('#busymsg').textContent=m};
+const mkey=()=>$('#ys').value+'-'+$('#ms').value;
+const curM=()=>+$('#ms').value,curY=()=>+$('#ys').value;
+
+(function(){let t=null;try{t=localStorage.getItem('jadwalTheme')}catch(e){}
+ if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+ document.documentElement.dataset.theme=t;
+ $('#theme').onclick=()=>{t=t==='dark'?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('jadwalTheme',t)}catch(e){}}})();
+
+/* =========================================================
+   DISTANCE — OSRM + India road correction
+========================================================= */
+const OSRM='https://router.project-osrm.org/route/v1/driving';
+function hav(a,b,c,d){const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);
+ const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return R*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h))}
+function factor(o,s){const t=s>0?o/s:1;if(t>1.35)return 1.08;if(o<30)return 1.15;if(o<100)return 1.22;if(o<300)return 1.28;return 1.20}
+async function osrm(a,b,c,d){
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),8000);let res;
+ try{res=await fetch(`${OSRM}/${b},${a};${d},${c}?overview=false`,{signal:ctl.signal})}finally{clearTimeout(tm)}
+ if(!res.ok)throw new Error('OSRM '+res.status);
+ const j=await res.json();if(!j.routes||!j.routes.length)throw new Error('no route');
+ const o=j.routes[0].distance/1000,s=hav(a,b,c,d);
+ return Math.max(o*factor(o,s),s);
+}
+async function roadKm(a,b,c,d){
+ if(!valid(a,b)||!valid(c,d))return{km:0,est:false};
+ const k=`${a.toFixed(3)},${b.toFixed(3)}-${c.toFixed(3)},${d.toFixed(3)}`,k2=`${c.toFixed(3)},${d.toFixed(3)}-${a.toFixed(3)},${b.toFixed(3)}`;
+ if(dcache[k]!=null)return{km:dcache[k],est:false};
+ if(dcache[k2]!=null)return{km:dcache[k2],est:false};
+ if(Date.now()<osrmDownUntil)return{km:hav(a,b,c,d)*1.3,est:true};
+ if(!inflight[k])inflight[k]=osrm(a,b,c,d).finally(()=>delete inflight[k]);
+ try{const v=await inflight[k];dcache[k]=v;return{km:v,est:false}}
+ catch(e){osrmDownUntil=Date.now()+60000;return{km:hav(a,b,c,d)*1.3,est:true}}
+}
+function setEngine(est){const e=$('#engine');e.classList.toggle('est',est);e.textContent=est?'Approx. estimate (road data nahi mila)':'Distance: OSRM + India Correction'}
+/* kisi bhi mahine-list ke liye distances nikaalo (4 saath) */
+async function ensureRows(lists,progress){
+ if(!homeLoc)return;
+ const need=new Map();
+ lists.forEach(rs=>rs.forEach(r=>['day','night'].forEach(t=>{const l=r[t];if(!l)return;const k=hk()+'|'+lk(l),e=kmMap[k];
+  if(!e||(e.est&&Date.now()>=osrmDownUntil))need.set(k,l)})));
+ if(!need.size)return;
+ const list=[...need];let idx=0,done=0;
+ const worker=async()=>{while(idx<list.length){const[k,l]=list[idx++];kmMap[k]=await roadKm(homeLoc.lat,homeLoc.lng,l.lat,l.lng);done++;if(progress)progress(done,list.length)}};
+ await Promise.all([worker(),worker(),worker(),worker()]);
+}
+
+/* =========================================================
+   ELIGIBILITY
+========================================================= */
+function normSub(s){return String(s||'').toLowerCase().replace(/[^a-zऀ-ॿ\s]/g,' ')
+ .replace(/\b(tehsil|tahsil|taluka|taluk|block|mandal|sub ?district|district|division|ward)\b/g,' ').replace(/\s+/g,' ').trim()}
+function info(l){
+ if(!homeLoc||!l)return null;
+ const e=kmMap[hk()+'|'+lk(l)];if(!e)return null;
+ const dist=Math.round(e.km),a=normSub(homeLoc.sub),b=normSub(l.sub),same=!!a&&!!b&&a===b;
+ return{dist,same,est:e.est,ok:dist>=40&&!same};
+}
+const whyTxt=(x,label)=>x.same?`${label}: home subdistrict ke andar`:`${label}: ${x.dist} km (40 se kam)`;
+function wdOfRows(rs,i,m,y){const d=rs[i].date;return WD[(i===0?new Date(y,m-1,d):new Date(y,m,d)).getDay()]}
+const wdOf=i=>wdOfRows(rows,i,curM(),curY());
+function compute(rs=rows,m=curM(),y=curY()){
+ const out=[];let yes=0,sp=0,pend=0,off=0,filled=0,km=0,far=null;
+ rs.forEach((r,i)=>{
+  if(r.isFirstRow){out.push({st:'first'});return}
+  let st,w='';
+  if(r.specialActivity){st='sp';sp++;w='Special activity: '+r.specialActivity}
+  else if(!r.day&&!r.night&&wdOfRows(rs,i,m,y)==='Sun'){st='off';off++;w='Sunday — chhutti (koi data nahi)'}
+  else{
+   const pn=info(rs[i-1].night),dd=info(r.day);
+   if(!homeLoc){st='pend';pend++;w='Pehle Home Location set karein'}
+   else if(!r.day||!rs[i-1].night){st='pend';pend++;w=!r.day?'Day location baaki':'Pichli raat ka location baaki'}
+   else if(!pn||!dd){st='pend';pend++;w='Distance nikal rahe hain...'}
+   else if(pn.ok&&dd.ok){st='yes';yes++;w=`Pichli raat ${pn.dist} km, din ${dd.dist} km`;km+=dd.dist;if(!far||dd.dist>far.km)far={name:r.day.name,km:dd.dist}}
+   else{st='no';w=!pn.ok?whyTxt(pn,'Pichli raat'):whyTxt(dd,'Din')}
+  }
+  if((r.day&&r.night)||r.specialActivity||st==='off')filled++;
+  out.push({st,w});
+ });
+ return{out,yes,sp,pend,off,filled,tot:yes+sp,days:rs.length-1,km,far};
+}
+
+/* =========================================================
+   STORAGE
+========================================================= */
+function save(){try{store.homeLoc=homeLoc;store.months[mkey()]=rows;localStorage.setItem(STORE_KEY,JSON.stringify(store))}catch(e){}}
+function load(){try{const s=localStorage.getItem(STORE_KEY);if(!s)return;const d=JSON.parse(s);
+ store={homeLoc:d.homeLoc||null,months:d.months||{},profile:d.profile||{},routes:d.routes||[]};homeLoc=store.homeLoc}catch(e){}}
+const prof=()=>store.profile||(store.profile={});
+function profLine(){const p=prof();return[p.name,p.id&&('ID: '+p.id),p.des,p.off].filter(Boolean).join(' | ')}
+
+/* =========================================================
+   BUILD + RENDER
+========================================================= */
+function init(){
+ const now=new Date();
+ MONTHS.forEach((m,i)=>$('#ms').add(new Option(m,i,false,i===now.getMonth())));
+ for(let y=now.getFullYear()-3;y<=now.getFullYear()+3;y++)$('#ys').add(new Option(y,y,false,y===now.getFullYear()));
+ $('#ms').onchange=$('#ys').onchange=build;
+ const p=prof();[['pfName','name'],['pfId','id'],['pfDes','des'],['pfOff','off']].forEach(([id,k])=>{$('#'+id).value=p[k]||'';$('#'+id).oninput=()=>{prof()[k]=$('#'+id).value.trim();save();printHead()}});
+ build();
+}
+function build(){
+ const m=curM(),y=curY(),lp=new Date(y,m,0).getDate(),dm=new Date(y,m+1,0).getDate();
+ const dates=[lp];for(let d=1;d<=dm;d++)dates.push(d);
+ const sv=store.months[mkey()];
+ if(Array.isArray(sv)&&sv.length===dates.length&&sv[0]&&sv[0].date===lp)rows=sv;
+ else rows=dates.map((d,i)=>({date:d,isFirstRow:i===0,isLastRow:i===dates.length-1,night:null,day:null,specialActivity:''}));
+ $('#sfTo').value=dm;$('#rtDate').value=1;
+ renderHome();ensureAll();
+}
+function printHead(){$('#printHead').innerHTML=`<b>${esc(MONTHS[curM()]+' '+curY())}</b>${profLine()?' &mdash; '+esc(profLine()):''}${homeLoc?' &mdash; Home: '+esc(homeLoc.name):''}`}
+const lab=(st,r)=>({yes:'YES',sp:r.specialActivity,no:'NO',pend:'—',off:'OFF'}[st]);
+
+function pill(l,type,i){
+ if(!l)return `<button class="pill" data-a="pick" data-t="${type}" data-i="${i}"><span class="t">Select ${type==='day'?'Day':'Night'} Location</span></button>`;
+ const x=info(l),cls=!x?'set':'set '+((x.ok||rows[i].specialActivity)?'ok':'fail');
+ return `<button class="pill ${cls}" data-a="pick" data-t="${type}" data-i="${i}" title="${esc(l.name)}${l.sub?' · '+esc(l.sub):''}">
+  <span class="t">${esc(l.name)}<small>${x?x.dist+' km'+(x.est?' (approx)':'')+(x.same?' · home subdistrict':''):'…'}</small></span>
+  <span class="x" data-a="clr" data-t="${type}" data-i="${i}" title="Clear">✕</span></button>`;
+}
+function renderTable(c){
+ let h='';
+ rows.forEach((r,i)=>{
+  const w=wdOf(i),res=c.out[i],first=r.isFirstRow,empty=!r.day&&!r.night&&!r.specialActivity;
+  let dayCell;
+  if(first)dayCell='<span style="font-size:11px;color:var(--mut)">Prev Month</span>';
+  else dayCell=`<div class="cell">${pill(r.day,'day',i)}${!r.day&&rows[i-1].night?`<button class="mini" data-a="prevday" data-i="${i}" title="Din = pichli raat wala location">↶</button>`:''}</div>`;
+  const nightCell=`<div class="cell">${pill(r.night,'night',i)}${!first&&r.day&&!r.night?`<button class="mini" data-a="d2n" data-i="${i}" title="Raat = din wala location">⇣</button>`:''}</div>`;
+  const spc=first?'<span style="color:var(--no)">-</span>':`<select class="spc ${r.specialActivity?'on':''}" data-a="sp" data-i="${i}"><option value="">-- None --</option><option value="QFL" ${r.specialActivity==='QFL'?'selected':''}>🚌 QFL</option><option value="FNC" ${r.specialActivity==='FNC'?'selected':''}>📖 FNC</option></select>`;
+  const st=first?'-':`<span class="chip ${res.st}" title="${esc(res.w)}">${esc(lab(res.st,r))}</span>`;
+  const yd=(!first&&empty&&(rows[i-1].day||rows[i-1].night))?`<button class="yd" data-a="yday" data-i="${i}" title="Pichle din jaisa bharein">⟲ kal jaisa</button>`:'';
+  h+=`<tr id="r${i}" class="${first?'first':''} ${w==='Sun'?'sun':''}"><td class="d">${r.date}<span class="wd ${w==='Sun'?'s':''}">${w}</span>${yd}</td><td>${dayCell}</td><td>${nightCell}</td><td>${spc}</td><td>${st}</td></tr>`;
+ });
+ $('#tb').innerHTML=h;
+}
+function renderCal(c){
+ const m=curM(),y=curY(),first=new Date(y,m,1).getDay(),now=new Date();
+ let h=WD.map((w,i)=>`<div class="ch ${i===0?'s':''}">${w}</div>`).join('')+'<div></div>'.repeat(first);
+ for(let i=1;i<rows.length;i++){
+  const r=rows[i],res=c.out[i],x=info(r.day),w=wdOf(i);
+  const today=now.getFullYear()===y&&now.getMonth()===m&&now.getDate()===r.date;
+  h+=`<div class="cc ${res.st} ${w==='Sun'?'sunc':''} ${today?'today':''}" title="${esc(res.w)}">
+   <div class="cn"><span>${r.date}</span><span class="chip ${res.st}">${esc(lab(res.st,r))}</span></div>
+   <div class="cl ${r.day?'':'e'}" data-a="pick" data-t="day" data-i="${i}">${r.day?esc(r.day.name)+(x?`<small>${x.dist} km</small>`:''):'+ Din'}</div>
+   <div class="cl ${r.night?'':'e'}" data-a="pick" data-t="night" data-i="${i}">${r.night?'🌙 '+esc(r.night.name):'+ Raat'}</div></div>`;
+ }
+ $('#cal').innerHTML=h;
+}
+function render(){
+ const c=compute();
+ if(view==='table')renderTable(c);else renderCal(c);
+ $('#tw').style.display=view==='table'?'':'none';$('#calw').style.display=view==='cal'?'block':'none';
+ $('#tTot').textContent=c.tot;$('#tYes').textContent=c.yes;$('#tSp').textContent=c.sp;$('#tPend').textContent=c.pend;
+ $('#fTot').textContent=c.tot;$('#gVal').textContent=c.tot+' Days';$('#gSub').textContent=c.tot+' eligible days';
+ $('#prog').style.width=(c.days?c.filled/c.days*100:0)+'%';$('#proglbl').textContent=c.filled+' / '+c.days+' din bhare gaye';
+ $('#strip').innerHTML=c.out.map((x,i)=>x.st==='first'?'':`<i class="${x.st}" title="${rows[i].date}: ${esc(x.w)}">${rows[i].date}</i>`).join('');
+ setEngine(Object.values(kmMap).some(e=>e.est));
+ renderWarn();renderStats(c);dailyChart(c);printHead();
+ clearTimeout(mTimer);mTimer=setTimeout(renderMonthly,500);
+}
+function renderWarn(){
+ const w=$('#warn');
+ if(!homeLoc){w.className='warn on';w.innerHTML='📍 <b>Home Location set nahi hai.</b> Bina iske distance nahi nikal sakte — upar se Home set karein.';return}
+ const c=compute(),seen=new Set(),miss=[];
+ const add=(i,t)=>{const k=i+':'+t;if(!seen.has(k)){seen.add(k);miss.push({i,t})}};
+ rows.forEach((r,i)=>{if(i===0||c.out[i].st!=='pend')return;if(!r.day)add(i,'day');if(!rows[i-1].night)add(i-1,'night')});
+ miss.sort((a,b)=>a.i-b.i);
+ if(!miss.length){w.className='warn';return}
+ const shown=miss.slice(0,14);
+ w.className='warn on';
+ w.innerHTML=`⚠️ <b>${miss.length} jagah data baaki hai:</b> `+shown.map(x=>`<button data-go="${x.i}:${x.t}">${x.i===0?'Pichle mahine ki raat':rows[x.i].date+(x.t==='day'?' din':' raat')}</button>`).join('')+(miss.length>shown.length?` +${miss.length-shown.length} aur`:'');
+}
+$('#warn').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const[i,t]=b.dataset.go.split(':');openModal(+i,t)};
+
+/* ---- insights ---- */
+function renderStats(c){
+ const cnt={};rows.forEach((r,i)=>{if(i>0&&r.day)cnt[r.day.name]=(cnt[r.day.name]||0)+1});
+ const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+ const S=[['Total travel km',c.km?c.km+' km':'—','eligible dinon ke din-wale distance ka jod'],
+  ['Average / din',c.yes?Math.round(c.km/c.yes)+' km':'—','eligible dinon ka average'],
+  ['Sabse door',c.far?c.far.name:'—',c.far?c.far.km+' km':''],
+  ['Sabse zyada jagah',top?top[0]:'—',top?top[1]+' din':'']];
+ $('#stats').innerHTML=S.map(s=>`<div class="stat"><span>${s[0]}</span><b title="${esc(s[1])}">${esc(s[1])}</b><small>${esc(s[2])}</small></div>`).join('');
+}
+function dailyChart(c){
+ const el=$('#chDaily'),n=rows.length-1;
+ const any=rows.some((r,i)=>i>0&&info(r.day));
+ if(!homeLoc||!any){el.innerHTML='<div class="empty">Home set karke locations bharein — chart yahan dikhega.</div>';return}
+ let max=40;rows.forEach((r,i)=>{const d=i>0&&info(r.day);if(d)max=Math.max(max,d.dist)});
+ max=Math.ceil(max*1.12/10)*10;
+ const W=Math.max(520,n*24+56),H=190,pl=36,pb=24,pt=12,ph=H-pb-pt,bw=(W-pl-8)/n,y=v=>pt+ph-v/max*ph;
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Daily distance chart">`;
+ [0,max/2,max].forEach(v=>{s+=`<line class="gl" x1="${pl}" x2="${W-4}" y1="${y(v)}" y2="${y(v)}"/><text x="${pl-5}" y="${y(v)+3}" text-anchor="end">${Math.round(v)}</text>`});
+ s+=`<line class="th" x1="${pl}" x2="${W-4}" y1="${y(40)}" y2="${y(40)}"/>`;
+ for(let i=1;i<=n;i++){
+  const x=pl+(i-1)*bw,d=info(rows[i].day),st=c.out[i].st,cls=st==='yes'?'b-yes':st==='sp'?'b-sp':st==='pend'?'b-pend':'b-no';
+  if(d){const h=d.dist/max*ph;s+=`<rect class="${cls}" x="${x+bw*.15}" y="${y(d.dist)}" width="${bw*.7}" height="${Math.max(h,1)}" rx="3"><title>${rows[i].date}: ${esc(rows[i].day.name)} — ${d.dist} km</title></rect>`}
+  if(bw>=16||i%2===1)s+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle">${rows[i].date}</text>`;
+ }
+ el.innerHTML=s+'</svg>';
+}
+function monthsWithData(){
+ const map={...store.months};map[mkey()]=rows;
+ return Object.keys(map).filter(k=>Array.isArray(map[k])&&map[k].some(r=>r.day||r.night||r.specialActivity)).map(k=>{const[y,m]=k.split('-').map(Number);return{key:k,y,m,rs:map[k]}})
+  .sort((a,b)=>a.y-b.y||a.m-b.m);
+}
+async function renderMonthly(){
+ const el=$('#chMonthly'),tok=++mTok;
+ if(!homeLoc){el.innerHTML='<div class="empty">Home Location set karein.</div>';return}
+ const list=monthsWithData().slice(-8);
+ if(!list.length){el.innerHTML='<div class="empty">Abhi koi data nahi.</div>';return}
+ await ensureRows(list.map(x=>x.rs));if(tok!==mTok)return;
+ const data=list.map(x=>({...x,c:compute(x.rs,x.m,x.y)}));
+ let max=Math.max(5,...data.map(d=>d.c.tot));max=Math.ceil(max*1.15);
+ const W=Math.max(360,data.length*74+50),H=190,pl=34,pb=26,pt=18,ph=H-pb-pt,bw=(W-pl-8)/data.length,y=v=>pt+ph-v/max*ph;
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Monthly comparison">`;
+ [0,Math.round(max/2),max].forEach(v=>{s+=`<line class="gl" x1="${pl}" x2="${W-4}" y1="${y(v)}" y2="${y(v)}"/><text x="${pl-5}" y="${y(v)+3}" text-anchor="end">${v}</text>`});
+ data.forEach((d,i)=>{
+  const x=pl+i*bw+bw*.22,w=bw*.56,hy=d.c.yes/max*ph,hs=d.c.sp/max*ph;
+  s+=`<rect class="b-yes" x="${x}" y="${y(d.c.yes)}" width="${w}" height="${Math.max(hy,0)}" rx="4"><title>${MONTHS[d.m]} ${d.y}: ${d.c.yes} distance din</title></rect>`;
+  s+=`<rect class="b-sp" x="${x}" y="${y(d.c.yes)-hs}" width="${w}" height="${Math.max(hs,0)}" rx="4"><title>${MONTHS[d.m]} ${d.y}: ${d.c.sp} QFL/FNC din</title></rect>`;
+  s+=`<text x="${x+w/2}" y="${y(d.c.tot)-5}" text-anchor="middle" style="fill:var(--ink);font-weight:800">${d.c.tot}</text><text x="${x+w/2}" y="${H-8}" text-anchor="middle">${MS[d.m]} ${String(d.y).slice(2)}</text>`;
+ });
+ el.innerHTML=s+'</svg>';
+}
+
+async function ensureAll(){
+ const tok=++ensureTok;render();
+ if(!homeLoc)return;
+ const ld=$('#load');ld.style.width='8%';
+ await ensureRows([rows],(d,n)=>{ld.style.width=(8+d/n*92)+'%';if(tok===ensureTok)render()});
+ ld.style.width='100%';setTimeout(()=>ld.style.width='0',400);
+ render();
+}
+function renderHome(){
+ const b=$('#homeBtn');
+ if(homeLoc){b.className='homebtn set';b.innerHTML=`📍 <span class="nm">${esc(homeLoc.name)}</span><span class="x" data-a="clrhome" title="Clear home">✕</span>`;
+  $('#homeSub').textContent=homeLoc.sub?'Subdistrict: '+homeLoc.sub:'Subdistrict nahi mila — rule sirf km par chalega'}
+ else{b.className='homebtn';b.innerHTML='📍 Set Home Location';$('#homeSub').textContent=''}
+}
+
+/* =========================================================
+   EVENTS (table + calendar share one handler)
+========================================================= */
+$('#homeBtn').onclick=e=>{if(e.target.dataset.a==='clrhome'){e.stopPropagation();homeLoc=null;renderHome();save();ensureAll();return}openModal(-1,'home')};
+function rowClick(e){
+ const t=e.target.closest('[data-a]');if(!t)return;
+ const a=t.dataset.a,i=+t.dataset.i,ty=t.dataset.t;
+ if(a==='clr'){e.stopPropagation();rows[i][ty]=null;save();render();return}
+ if(a==='pick'){openModal(i,ty);return}
+ if(a==='d2n'){rows[i].night={...rows[i].day};save();ensureAll();return}
+ if(a==='prevday'){rows[i].day={...rows[i-1].night};save();ensureAll();return}
+ if(a==='yday'){const p=rows[i-1];if(p.day)rows[i].day={...p.day};if(p.night)rows[i].night={...p.night};save();ensureAll()}
+}
+$('#tb').addEventListener('click',rowClick);$('#cal').addEventListener('click',rowClick);
+$('#tb').addEventListener('change',e=>{const t=e.target;if(t.dataset.a==='sp'){rows[+t.dataset.i].specialActivity=t.value;save();render()}});
+$('#seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;$$('#seg button').forEach(x=>x.classList.toggle('on',x===b));render()};
+$('#clrBtn').onclick=()=>{if(confirm('Is device se SAARA data delete ho jayega (sab mahine, home location, employee details, routes). Wapas nahi aayega. Continue?')){
+ try{localStorage.removeItem(STORE_KEY)}catch(e){}store={homeLoc:null,months:{},profile:{},routes:[]};homeLoc=null;Object.keys(kmMap).forEach(k=>delete kmMap[k]);
+ ['pfName','pfId','pfDes','pfOff'].forEach(id=>$('#'+id).value='');build();toast('Saara data clear ho gaya','ok')}};
+$('#privClose').onclick=()=>{$('#priv').closest('.card').style.display='none';try{localStorage.setItem('privacyNoticeSeen','1')}catch(e){}};
+$('#privOpen').onclick=()=>{const c=$('#priv').closest('.card');c.style.display='block';c.scrollIntoView({behavior:'smooth'})};
+$('#expBtn').onclick=e=>{e.stopPropagation();$('#menu').classList.toggle('open')};
+document.addEventListener('click',()=>$('#menu').classList.remove('open'));
+
+/* =========================================================
+   LOCATION MODAL + SEARCH + MAP
+========================================================= */
+let map=null,marker=null,results=[],act=-1,seq=0,ctl=null,deb=null,rev=0;
+const INDIA='68.1766,7.9655,97.4025,35.4940';
+function openModal(i,t){
+ curRow=i;curType=t;sel=null;
+ $('#mTitle').textContent={home:'Set Home Location',day:'Select Day Location',night:'Select Night Location',sfpick:'Smart Fill — Location chunein'}[t];
+ $('#q').value='';$('#rl').innerHTML='';$('#selName').textContent='Select a location...';$('#selSec').textContent='';$('#selSubIn').value='';
+ renderRecents();$('#ov').classList.add('open');setTimeout(()=>$('#q').focus(),100);
+ setTimeout(()=>{
+  if(!map){map=L.map('map').setView([22.8,80.5],5);
+   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(map);
+   map.on('click',e=>pickOnMap(e.latlng.lat,e.latlng.lng))}
+  else map.invalidateSize();
+ },150);
+}
+function closeModal(){$('#ov').classList.remove('open');sel=null}
+$('#mX').onclick=()=>{const t=curType;closeModal();if(t==='sfpick')$('#sfov').classList.add('open')};
+$('#ov').addEventListener('mousedown',e=>{if(e.target.id==='ov'){const t=curType;closeModal();if(t==='sfpick')$('#sfov').classList.add('open')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();$('#sfov').classList.remove('open');$('#mmov').classList.remove('open')}});
+function renderRecents(){
+ const seen=new Map(),add=l=>{if(l&&valid(l.lat,l.lng)&&!seen.has(lk(l)))seen.set(lk(l),l)};
+ rows.forEach(r=>{add(r.day);add(r.night)});
+ Object.values(store.months).forEach(a=>Array.isArray(a)&&a.forEach(r=>{add(r.day);add(r.night)}));
+ const arr=[...seen.values()].slice(0,10);
+ $('#rec').innerHTML=arr.map((l,i)=>`<button data-i="${i}">🕘 ${esc(l.name)}</button>`).join('');
+ $('#rec').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=arr[+b.dataset.i];setSel({lat:l.lat,lng:l.lng,name:l.name,sub:l.sub||'',secondary:'Recent'})};
+}
+function setSel(o){sel=o;$('#selName').textContent=o.name;$('#selSec').textContent=o.secondary||'';$('#selSubIn').value=o.sub||'';
+ $('#selSubIn').placeholder=o.sub?'Subdistrict':'Subdistrict nahi mila — bhar sakte hain';
+ if(map){if(marker)map.removeLayer(marker);
+  marker=L.marker([o.lat,o.lng],{icon:L.icon({iconUrl:'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',iconSize:[25,41],iconAnchor:[12,41],shadowUrl:'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png'})}).addTo(map);
+  map.flyTo([o.lat,o.lng],Math.max(map.getZoom(),12))}}
+const rmsg=(h,c)=>$('#rl').innerHTML=`<div class="rmsg" ${c?`style="color:${c}"`:''}>${h}</div>`;
+$('#q').addEventListener('input',()=>{
+ clearTimeout(deb);const q=$('#q').value.trim();act=-1;
+ if(q.length<2){seq++;if(ctl)ctl.abort();results=[];$('#rl').innerHTML='';return}
+ rmsg('Searching...');deb=setTimeout(()=>search(true),350)});
+$('#q').addEventListener('keydown',e=>{
+ if(e.key==='ArrowDown'){e.preventDefault();mv(1)}else if(e.key==='ArrowUp'){e.preventDefault();mv(-1)}
+ else if(e.key==='Enter'){e.preventDefault();clearTimeout(deb);if(act>=0&&results[act])pick(act);else search(false)}});
+$('#qGo').onclick=()=>search(false);
+function mv(s){if(!results.length)return;act=(act+s+results.length)%results.length;$$('#rl .ri').forEach((el,i)=>{el.classList.toggle('act',i===act);if(i===act)el.scrollIntoView({block:'nearest'})})}
+async function getJ(u,sg){const r=await fetch(u,{signal:sg,headers:{Accept:'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+const uniq=a=>{const s=new Set();return a.filter(x=>x&&!s.has(x.toLowerCase())&&s.add(x.toLowerCase()))};
+function fromPhoton(f){const p=f.properties||{},st=[p.housenumber,p.street].filter(Boolean).join(' '),name=p.name||st||p.city||p.district||p.county||'';
+ return{lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],name,secondary:uniq([st,p.district,p.city,p.county,p.state].filter(x=>x&&x!==name)).join(', '),sub:p.district||p.county||''}}
+function fromNom(it){const parts=(it.display_name||'').split(',').map(s=>s.trim()).filter(Boolean);if(parts[parts.length-1]==='India')parts.pop();
+ const a=it.address||{};return{lat:parseFloat(it.lat),lng:parseFloat(it.lon),name:it.name||parts[0]||'',secondary:parts.slice(1).join(', '),sub:a.suburb||a.subdistrict||a.county||a.city_district||''}}
+function fromMeteo(g){return{lat:g.latitude,lng:g.longitude,name:g.name,secondary:uniq([g.admin3,g.admin2,g.admin1].filter(x=>x&&x!==g.name)).join(', '),sub:g.admin3||g.admin2||''}}
+async function providersAll(q,sg){
+ const enc=encodeURIComponent(q),names=['Photon','Open-Meteo','Nominatim'];
+ const P=[
+  getJ(`https://photon.komoot.io/api/?q=${enc}&limit=10&bbox=${INDIA}`,sg).then(j=>(j.features||[]).filter(f=>{const p=f.properties||{};return !p.countrycode||p.countrycode==='IN'}).map(fromPhoton)),
+  getJ(`https://geocoding-api.open-meteo.com/v1/search?name=${enc}&count=10&language=en&countryCode=IN`,sg).then(j=>(j.results||[]).map(fromMeteo)),
+  getJ(`https://nominatim.openstreetmap.org/search?q=${enc}&format=jsonv2&limit=10&countrycodes=in&addressdetails=1&accept-language=en`,sg).then(j=>(j||[]).map(fromNom))
+ ];
+ const rs=await Promise.allSettled(P);
+ if(sg.aborted)throw new DOMException('aborted','AbortError');
+ let out=[];const bad=[];
+ rs.forEach((r,i)=>{if(r.status==='fulfilled')out=out.concat(r.value);else bad.push(names[i])});
+ providersAll.bad=bad;
+ return out.filter(r=>r.name&&valid(r.lat,r.lng));
+}
+async function search(auto){
+ const q=$('#q').value.trim();if(q.length<2){if(!auto)toast('Kam se kam 2 akshar likhein','err');return}
+ const my=++seq;if(ctl)ctl.abort();ctl=new AbortController();rmsg('Searching...');
+ try{let d=await providersAll(q,ctl.signal);if(my!==seq)return;
+  const kk=r=>r.name.toLowerCase()+'|'+r.lat.toFixed(1)+'|'+r.lng.toFixed(1);d=d.filter((r,i,a)=>a.findIndex(x=>kk(x)===kk(r))===i);
+  const ql=q.toLowerCase();d.sort((x,y)=>(y.name.toLowerCase()===ql)-(x.name.toLowerCase()===ql));
+  results=d;act=-1;
+  if(!d.length){if((providersAll.bad||[]).length>=3)rmsg('Search services se connect nahi ho paya. Internet check karein, ya file ko GitHub Pages / https par kholein. Tab tak map par click karke bhi jagah chun sakte hain.','#b91c1c');else rmsg('Koi result nahi mila. Spelling badal kar ya district / state ka naam saath likh kar dekhein, ya map par click karein.');return}
+  $('#rl').innerHTML='';d.forEach((r,i)=>{const el=document.createElement('div');el.className='ri';el.innerHTML=`<span>📍</span><div><div class="n">${esc(r.name)}</div><div class="a">${esc(r.secondary)}</div></div>`;el.onclick=()=>pick(i);$('#rl').appendChild(el)});
+ }catch(e){if(e.name==='AbortError'||my!==seq)return;rmsg('Search failed. Internet check karke dobara try karein.','#b91c1c')}
+}
+function pick(i){const r=results[i];if(!r)return;$('#q').value=r.name;$('#rl').innerHTML='';results=[];act=-1;setSel(r)}
+async function pickOnMap(lat,lng){
+ const my=++rev;setSel({lat,lng,name:lat.toFixed(4)+', '+lng.toFixed(4),sub:'',secondary:'Jagah ka naam dhoondh rahe hain...'});$('#rl').innerHTML='';
+ try{const j=await getJ(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=jsonv2&zoom=14&addressdetails=1&accept-language=en`);
+  if(my!==rev)return;const r=fromNom(j);if(r.name){sel.name=r.name;sel.sub=r.sub;sel.secondary=r.secondary;$('#selName').textContent=r.name;$('#selSec').textContent=r.secondary;$('#selSubIn').value=r.sub||''}else $('#selSec').textContent=''}
+ catch(e){if(my===rev)$('#selSec').textContent='Naam nahi mila, coordinates use honge'}
+}
+$('#ok').onclick=()=>{
+ if(!sel){toast('Pehle koi location select karein','err');return}
+ const loc={lat:sel.lat,lng:sel.lng,name:sel.name,sub:$('#selSubIn').value.trim()};
+ if(curType==='sfpick'){sfLoc=loc;$('#sfLocName').textContent=loc.name;closeModal();$('#sfov').classList.add('open');return}
+ if(curType==='home'){homeLoc=loc;renderHome();Object.keys(kmMap).forEach(k=>{if(!k.startsWith(hk()+'|'))delete kmMap[k]})}
+ else rows[curRow][curType]={...loc};
+ save();closeModal();ensureAll();
+};
+
+/* =========================================================
+   SMART FILL
+========================================================= */
+function renderRoutes(){
+ const r=store.routes||[];
+ $('#sfRoute').innerHTML=r.length?r.map(x=>`<option value="${x.id}">${esc(x.name)} — ${esc(x.day.name)} → ${esc(x.night.name)}${x.sp?' ['+x.sp+']':''}</option>`).join(''):'<option value="">Koi route save nahi hai</option>';
+}
+$('#sfBtn').onclick=()=>{renderRoutes();$('#sfov').classList.add('open')};
+$('#sfX').onclick=()=>$('#sfov').classList.remove('open');
+$('#sfov').addEventListener('mousedown',e=>{if(e.target.id==='sfov')$('#sfov').classList.remove('open')});
+$('#sfPick').onclick=()=>{$('#sfov').classList.remove('open');openModal(-1,'sfpick')};
+$('#sfRtDel').onclick=()=>{const id=$('#sfRoute').value;if(!id)return;store.routes=store.routes.filter(x=>String(x.id)!==id);save();renderRoutes();toast('Route hata diya','ok')};
+$('#rtSave').onclick=()=>{
+ const d=+$('#rtDate').value,nm=$('#rtName').value.trim(),i=rows.findIndex((r,k)=>k>0&&r.date===d);
+ if(i<0||!rows[i].day||!rows[i].night){toast('Us din ka day aur night location pehle bharein','err');return}
+ if(!nm){toast('Route ka naam likhein','err');return}
+ store.routes.push({id:Date.now(),name:nm,day:{...rows[i].day},night:{...rows[i].night},sp:rows[i].specialActivity||''});
+ save();renderRoutes();$('#rtName').value='';toast('Route save ho gaya','ok');
+};
+$('#sfApply').onclick=()=>{
+ const a=+$('#sfFrom').value||1,b=+$('#sfTo').value||rows.length-1,empty=$('#sfEmpty').checked,src=document.querySelector('input[name=sfsrc]:checked').value,sp=$('#sfSp').value;
+ const days=$$('#sfDays input:checked').map(x=>+x.value);
+ const rt=src==='route'?(store.routes||[]).find(x=>String(x.id)===$('#sfRoute').value):null;
+ if(src==='new'&&!sfLoc){toast('Pehle location chunein','err');return}
+ if(src==='route'&&!rt){toast('Koi route select nahi hai','err');return}
+ if(src==='none'&&!sp){toast('Special Activity chunein','err');return}
+ if(!days.length){toast('Kam se kam ek din (Mon–Sun) chunein','err');return}
+ const m=curM(),y=curY();let n=0;
+ for(let i=1;i<rows.length;i++){
+  const r=rows[i];if(r.date<a||r.date>b)continue;
+  if(!days.includes(new Date(y,m,r.date).getDay()))continue;
+  let ch=false;
+  const set=(f,v)=>{if(!v||(empty&&r[f]))return;r[f]={...v};ch=true};
+  if(src==='new'){set('day',sfLoc);set('night',sfLoc)}
+  else if(src==='yday'){const p=rows[i-1];set('day',p.day);set('night',p.night)}
+  else if(src==='route'){set('day',rt.day);set('night',rt.night);if(rt.sp&&!(empty&&r.specialActivity)){r.specialActivity=rt.sp;ch=true}}
+  if(sp&&!(empty&&r.specialActivity)){r.specialActivity=sp;ch=true}
+  if(ch)n++;
+ }
+ save();$('#sfov').classList.remove('open');ensureAll();
+ toast(n?`${n} din bhar diye gaye`:'Koi din nahi badla (shayad sab pehle se bhare hain)',n?'ok':'');
+};
+$('#sfClear').onclick=()=>{if(!confirm('Is mahine ke saare day/night locations aur special activity hat jayengi. Continue?'))return;
+ rows.forEach(r=>{r.day=null;r.night=null;r.specialActivity=''});save();$('#sfov').classList.remove('open');ensureAll();toast('Mahina clear ho gaya','ok')};
+
+/* =========================================================
+   REPORTS — CSV / Excel / WhatsApp / PDF / Multi-month
+========================================================= */
+function exportRows(rs,m,y,c){
+ return rs.map((r,i)=>{
+  const d=info(r.day),n=info(r.night),x=c.out[i];
+  return{date:r.date+' '+wdOfRows(rs,i,m,y),day:r.isFirstRow?'Prev Month':(r.day?r.day.name+(d?' ('+d.dist+' km)':''):'—'),night:r.night?r.night.name+(n?' ('+n.dist+' km)':''):'—',
+   sp:r.specialActivity||'—',st:r.isFirstRow?'-':lab(x.st,r)}});
+}
+const fileBase=()=>`Jadwal_Allowance_${MONTHS[curM()]}_${curY()}`;
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+async function ready(){await ensureAll()}
+function csv(){
+ const c=compute(),q=s=>'"'+String(s).replace(/"/g,'""')+'"',p=prof();
+ let t=`Jadwal Allowance - ${MONTHS[curM()]} ${curY()}\n`;
+ if(profLine())t+=`Employee,${q(p.name||'')},ID,${q(p.id||'')},${q(p.des||'')},${q(p.off||'')}\n`;
+ if(homeLoc)t+=`Home,${q(homeLoc.name)}\n`;
+ t+='\nDate,Day Location,Night Location,Special,Status\n';
+ exportRows(rows,curM(),curY(),c).forEach(r=>t+=[r.date,r.day,r.night,r.sp,r.st].map(q).join(',')+'\n');
+ t+=`\nTotal Allowance Days,${c.tot}\n`;
+ dl(new Blob(['﻿'+t],{type:'text/csv;charset=utf-8'}),fileBase()+'.csv');toast('CSV download ho gayi','ok');
+}
+function xlsx(){
+ if(!window.XLSX){toast('Excel library load nahi hui. Internet check karein.','err');return}
+ const c=compute(),p=prof(),m=curM(),y=curY();
+ const aoa=[['Jadwal Allowance Calculator'],['Month',MONTHS[m]+' '+y]];
+ if(profLine())aoa.push(['Employee',p.name||'','ID',p.id||'','Designation',p.des||'','Office',p.off||'']);
+ if(homeLoc)aoa.push(['Home',homeLoc.name,'Subdistrict',homeLoc.sub||'']);
+ aoa.push([],['Date','Day Location','Night Location','Special','Status']);
+ exportRows(rows,m,y,c).forEach(r=>aoa.push([r.date,r.day,r.night,r.sp,r.st]));
+ aoa.push([],['Total Allowance Days',c.tot],['Distance wale din',c.yes],['QFL / FNC din',c.sp],['Total travel km (eligible din)',c.km]);
+ const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:22},{wch:34},{wch:34},{wch:10},{wch:10}];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,(MS[m]+' '+y).slice(0,31));
+ XLSX.writeFile(wb,fileBase()+'.xlsx');toast('Excel download ho gayi','ok');
+}
+function waText(){
+ const c=compute(),p=prof(),m=curM(),y=curY(),elig=[],spd=[];
+ c.out.forEach((x,i)=>{if(x.st==='yes')elig.push(rows[i].date);if(x.st==='sp')spd.push(rows[i].date+' ('+rows[i].specialActivity+')')});
+ let t=`*Jadwal Allowance — ${MONTHS[m]} ${y}*\n`;
+ if(p.name)t+=`${p.name}${p.id?' (ID: '+p.id+')':''}\n`;
+ if(homeLoc)t+=`Home: ${homeLoc.name}\n`;
+ t+=`\n*Total Allowance Days: ${c.tot}*\n• Distance wale: ${c.yes}${elig.length?' → '+elig.join(', '):''}\n• QFL/FNC: ${c.sp}${spd.length?' → '+spd.join(', '):''}\n`;
+ if(c.km)t+=`• Total travel: ${c.km} km\n`;
+ return t;
+}
+async function wa(){
+ const t=waText();
+ try{await navigator.clipboard.writeText(t)}catch(e){}
+ window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');toast('WhatsApp khul raha hai (text copy bhi ho gaya)','ok');
+}
+/* ---- PDF ---- */
+function pdfHead(pdf,title,sub){
+ const W=pdf.internal.pageSize.getWidth(),lines=[profLine(),homeLoc?'Home: '+homeLoc.name+(homeLoc.sub?' ('+homeLoc.sub+')':''):''].filter(Boolean),hh=28+lines.length*7;
+ pdf.setFillColor(5,46,43);pdf.rect(0,0,W,hh,'F');pdf.setFillColor(251,191,36);pdf.rect(0,0,5,hh,'F');
+ pdf.setTextColor(255,255,255);pdf.setFont('helvetica','bold');pdf.setFontSize(16);pdf.text(title,13,13);
+ pdf.setFont('helvetica','normal');pdf.setFontSize(10);pdf.setTextColor(203,213,225);pdf.text(sub,13,21);
+ pdf.setFontSize(8);pdf.text('Generated: '+new Date().toLocaleDateString('en-IN'),W-12,21,{align:'right'});
+ pdf.setFontSize(9);pdf.setTextColor(226,232,240);lines.forEach((t,i)=>pdf.text(t,13,29+i*7));
+ return hh;
+}
+function monthTable(pdf,y0,rs,m,y,c){
+ pdf.autoTable({startY:y0,head:[['Date','Day Location','Night Location','Special','Status']],body:exportRows(rs,m,y,c).map(r=>[r.date,r.day,r.night,r.sp,r.st]),theme:'grid',
+  styles:{fontSize:8,cellPadding:3,overflow:'linebreak',textColor:[51,65,85]},
+  headStyles:{fillColor:[11,74,68],textColor:255,fontStyle:'bold',halign:'center'},
+  columnStyles:{0:{halign:'center',cellWidth:20},3:{halign:'center',cellWidth:18},4:{halign:'center',cellWidth:16}},
+  alternateRowStyles:{fillColor:[247,250,248]},
+  didParseCell:d=>{if(d.section==='body'&&d.column.index===4){const v=d.cell.raw;if(v==='YES'||v==='QFL'||v==='FNC'){d.cell.styles.textColor=[22,101,52];d.cell.styles.fontStyle='bold'}else if(v==='NO'||v==='OFF')d.cell.styles.textColor=[148,163,184]}},
+  margin:{left:10,right:10}});
+ return pdf.lastAutoTable.finalY;
+}
+function totalBox(pdf,fy,label,tot){
+ const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight();
+ if(fy+20>H-12){pdf.addPage();fy=14}
+ pdf.setFillColor(5,46,43);pdf.roundedRect(10,fy,W-20,18,2,2,'F');
+ pdf.setTextColor(255,255,255);pdf.setFont('helvetica','bold');pdf.setFontSize(11);pdf.text(label,18,fy+11.5);
+ pdf.setFontSize(15);pdf.setTextColor(251,191,36);pdf.text(String(tot),W-18,fy+11.5,{align:'right'});
+ return fy+18;
+}
+function signature(pdf,fy){
+ const W=pdf.internal.pageSize.getWidth(),H=pdf.internal.pageSize.getHeight();
+ if(fy+36>H-8){pdf.addPage();fy=14}
+ const y=fy+28;pdf.setDrawColor(120,130,140);pdf.setLineWidth(.3);pdf.line(14,y,76,y);pdf.line(W-76,y,W-14,y);
+ pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.setTextColor(100,116,139);pdf.text('Employee Signature',14,y+5);pdf.text('Reporting Officer',W-76,y+5);
+}
+function pdfLib(){const J=window.jspdf&&window.jspdf.jsPDF;if(!J)toast('PDF library load nahi hui. Internet check karein.','err');return J}
+async function makePDF(){
+ const J=pdfLib();if(!J)return null;
+ busy(true,'PDF generate ho rahi hai...');
+ try{
+  await ensureAll();const m=curM(),y=curY(),c=compute(),pdf=new J({orientation:'portrait',unit:'mm',format:'a4'});
+  const hh=pdfHead(pdf,'Jadwal Allowance Calculator',MONTHS[m]+'  '+y);
+  let fy=monthTable(pdf,hh+6,rows,m,y,c)+8;
+  fy=totalBox(pdf,fy,'Total Allowance Days :',c.tot);signature(pdf,fy+4);
+  busy(false);return{pdf,fname:fileBase()+'.pdf',tot:c.tot,mn:MONTHS[m],y};
+ }catch(e){busy(false);toast('PDF error: '+e.message,'err');return null}
+}
+async function sharePDF(){
+ const r=await makePDF();if(!r)return;
+ const blob=r.pdf.output('blob'),file=new File([blob],r.fname,{type:'application/pdf'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:r.fname.replace('.pdf','').replace(/_/g,' ')})}catch(e){if(e.name!=='AbortError')toast('Share nahi ho paya: '+e.message,'err')}
+ }else{dl(blob,r.fname);toast('PDF download ho gayi. Ise Mail ya WhatsApp mein attach karein.','ok')}
+}
+async function downloadPDF(){const r=await makePDF();if(r){r.pdf.save(r.fname);toast('PDF download ho gayi','ok')}}
+/* multi-month */
+function openMM(){
+ const list=monthsWithData();
+ if(!list.length){toast('Abhi kisi mahine ka data nahi hai','err');return}
+ $('#mmList').innerHTML=list.map((x,i)=>`<label class="ml"><input type="checkbox" value="${x.key}" ${i>=list.length-3?'checked':''}> ${MONTHS[x.m]} ${x.y}</label>`).join('');
+ $('#mmov').classList.add('open');
+}
+$('#mmX').onclick=()=>$('#mmov').classList.remove('open');
+$('#mmov').addEventListener('mousedown',e=>{if(e.target.id==='mmov')$('#mmov').classList.remove('open')});
+$('#mmGo').onclick=async()=>{
+ const keys=$$('#mmList input:checked').map(x=>x.value);if(!keys.length){toast('Kam se kam ek mahina chunein','err');return}
+ if(!homeLoc){toast('Pehle Home Location set karein','err');return}
+ const J=pdfLib();if(!J)return;
+ const sel=monthsWithData().filter(x=>keys.includes(x.key));
+ $('#mmov').classList.remove('open');busy(true,'Report ban rahi hai...');
+ try{
+  await ensureRows(sel.map(x=>x.rs));
+  const data=sel.map(x=>({...x,c:compute(x.rs,x.m,x.y)})),pdf=new J({orientation:'portrait',unit:'mm',format:'a4'});
+  const first=data[0],last=data[data.length-1],hh=pdfHead(pdf,'Jadwal Allowance — Summary Report',`${MS[first.m]} ${first.y}  to  ${MS[last.m]} ${last.y}`);
+  const tot=data.reduce((s,d)=>s+d.c.tot,0);
+  pdf.autoTable({startY:hh+6,head:[['Month','Distance days','QFL / FNC','Total days','Travel km']],body:data.map(d=>[MONTHS[d.m]+' '+d.y,d.c.yes,d.c.sp,d.c.tot,d.c.km]),theme:'grid',
+   styles:{fontSize:9,cellPadding:3.5,halign:'center'},headStyles:{fillColor:[11,74,68],textColor:255},columnStyles:{0:{halign:'left'}},alternateRowStyles:{fillColor:[247,250,248]},margin:{left:10,right:10}});
+  let fy=totalBox(pdf,pdf.lastAutoTable.finalY+8,`Grand Total (${data.length} months) :`,tot);signature(pdf,fy+4);
+  data.forEach(d=>{
+   pdf.addPage();const h2=pdfHead(pdf,'Jadwal Allowance Calculator',MONTHS[d.m]+'  '+d.y);
+   let y2=monthTable(pdf,h2+6,d.rs,d.m,d.y,d.c)+8;totalBox(pdf,y2,'Total Allowance Days :',d.c.tot);
+  });
+  pdf.save(`Jadwal_Allowance_Report_${MS[first.m]}${first.y}-${MS[last.m]}${last.y}.pdf`);busy(false);toast('Report download ho gayi','ok');
+ }catch(e){busy(false);toast('PDF error: '+e.message,'err')}
+};
+$('#menu').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;$('#menu').classList.remove('open');
+ ({share:sharePDF,pdf:downloadPDF,multi:openMM,xlsx,csv,wa,print:()=>window.print()})[b.dataset.x]()};
+$('#mailBtn').onclick=async()=>{
+ const to=$('#mailTo').value.trim(),st=$('#mailst');
+ if(!to){toast('Pehle email address daalen','err');return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){toast('Valid email address daalen','err');return}
+ st.style.color='#0284c7';st.textContent='📄 PDF ban rahi hai...';
+ const r=await makePDF();if(!r){st.textContent='';return}
+ r.pdf.save(r.fname);
+ st.style.color='#166534';st.textContent='✅ PDF download ho gayi! Mail app ab khul raha hai...';
+ await new Promise(x=>setTimeout(x,1800));
+ location.href=`mailto:${to}?subject=${encodeURIComponent('Jadwal Allowance — '+r.mn+' '+r.y)}&body=${encodeURIComponent(`Month: ${r.mn} ${r.y}\nTotal Eligible Days: ${r.tot}\n\n(PDF attached)`)}`;
+ setTimeout(()=>st.textContent='',3000);
+};
+
+/* boot */
+document.addEventListener('DOMContentLoaded',()=>{
+ load();init();
+ try{if(localStorage.getItem('privacyNoticeSeen'))$('#priv').closest('.card').style.display='none';
+  if(prof().name||prof().id)$('#profBox').open=false}catch(e){}
+});
+</script>
+</body>
+</html>
